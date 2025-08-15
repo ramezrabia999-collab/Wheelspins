@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>عجلة الحظ</title>
+<style>
+  body { 
+    font-family: Arial, sans-serif; 
+    text-align: center; 
+    margin:0; padding:0;
+    background: linear-gradient(-45deg, #ff512f, #dd2476, #1fa2ff, #12d8fa);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color: white;
+  }
+
+  @keyframes gradientBG {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+  }
+
+  h1 { margin-top: 20px; font-size: 3em; }
+  .controls { margin: 20px auto; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  input, button, select { margin: 5px; padding: 10px; font-size: 16px; border-radius: 5px; }
+  #wheelCanvas { margin: 20px auto; display: block; border-radius: 50%; background: white; max-width: 80vw; height: auto; }
+  #adPlaceholder { margin: 20px auto; width: 300px; height: 250px; border: 1px solid #ccc; line-height: 250px; color: #555; background: white; }
+</style>
+</head>
+<body>
+<h1>عجلة الحظ</h1>
+
+<div class="controls">
+    <input type="text" id="wordInput" placeholder="اكتب كلمة">
+    <button id="addBtn">أضف كلمة</button>
+    <select id="wordSelect"></select>
+    <button id="removeBtn">احذف الكلمة</button>
+    <button id="spinBtn">دور العجلة</button>
+</div>
+
+<canvas id="wheelCanvas" width="600" height="600"></canvas>
+
+<div id="adPlaceholder">
+  <!-- ضع هنا كود إعلان AdSense بعد الموافقة -->
+  مكان الإعلان
+</div>
+
+<script src="https://cdn.jsdelivr.net/gh/zarocknz/javascript-winwheel@2.7.0/Winwheel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script>
+let words = ["مثال 1", "مثال 2", "مثال 3"];
+let colors = ["#FF5733","#33FF57","#3357FF","#F1C40F","#9B59B6","#E67E22","#1ABC9C"];
+let theWheel;
+
+function drawWheel() {
+    let segments = words.map((w,i)=>({text:w, fillStyle: colors[i % colors.length]}));
+    theWheel = new Winwheel({
+        'canvasId':'wheelCanvas',
+        'numSegments': words.length,
+        'segments': segments,
+        'animation':{
+            'type':'spinToStop',
+            'duration':5,
+            'spins':8,
+            'callbackFinished': function(indicatedSegment){ alert("وقفت على: "+indicatedSegment.text); }
+        }
+    });
+    updateSelect();
+}
+
+function updateSelect(){
+    let select = document.getElementById("wordSelect");
+    select.innerHTML = '';
+    words.forEach((w, i)=>{
+        let option = document.createElement("option");
+        option.value = i;
+        option.text = w;
+        select.appendChild(option);
+    });
+}
+
+// إضافة كلمة
+document.getElementById("addBtn").addEventListener("click", function(){
+    let word = document.getElementById("wordInput").value.trim();
+    if(word){
+        words.push(word);
+        drawWheel();
+        document.getElementById("wordInput").value = '';
+    } else {
+        alert("اكتب كلمة أولاً!");
+    }
+});
+
+// حذف كلمة
+document.getElementById("removeBtn").addEventListener("click", function(){
+    let select = document.getElementById("wordSelect");
+    let index = select.value;
+    if(index !== null){
+        words.splice(index, 1);
+        drawWheel();
+    }
+});
+
+// تدوير العجلة
+document.getElementById("spinBtn").addEventListener("click", function(){
+    if(words.length>0){
+        theWheel.startAnimation();
+    } else {
+        alert("أضف كلمة أولا!");
+    }
+});
+
+// رسم العجلة أول مرة
+drawWheel();
+</script>
+</body>
+</html>
